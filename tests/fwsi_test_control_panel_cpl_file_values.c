@@ -58,6 +58,10 @@ uint8_t fwsi_test_control_panel_cpl_file_values_data1[ 324 ] = {
 	0x6d, 0x00, 0x70, 0x00, 0x75, 0x00, 0x74, 0x00, 0x61, 0x00, 0x64, 0x00, 0x6f, 0x00, 0x72, 0x00,
 	0x2e, 0x00, 0x00, 0x00 };
 
+uint8_t fwsi_test_control_panel_cpl_file_values_unsupported_signature_data[ 24 ] = {
+	0x18, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0x6a, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
 #if defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT )
 
 /* Tests the libfwsi_control_panel_cpl_file_values_initialize function
@@ -334,6 +338,40 @@ int fwsi_test_control_panel_cpl_file_values_read_data(
 	 "result",
 	 result,
 	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test unsupported signature
+	 */
+	result = libfwsi_control_panel_cpl_file_values_read_data(
+	          control_panel_cpl_file_values,
+	          fwsi_test_control_panel_cpl_file_values_unsupported_signature_data,
+	          24,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test unsupported data size
+	 */
+	result = libfwsi_control_panel_cpl_file_values_read_data(
+	          control_panel_cpl_file_values,
+	          fwsi_test_control_panel_cpl_file_values_data1,
+	          23,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
 
 	FWSI_TEST_ASSERT_IS_NULL(
 	 "error",

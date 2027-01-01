@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -348,6 +349,45 @@ int fwsi_test_users_property_view_values_read_data(
 	FWSI_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
+	result = memory_compare(
+	          guid_data,
+	          &( fwsi_test_users_property_view_values_data1[ 14 ] ),
+	          16 );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+#if defined( HAVE_FWSI_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
+	fwsi_test_memcpy_attempts_before_fail = 0;
+
+	result = libfwsi_users_property_view_values_get_known_folder_identifier(
+	          users_property_view_values,
+	          guid_data,
+	          16,
+	          &error );
+
+	if( fwsi_test_memcpy_attempts_before_fail != -1 )
+	{
+		fwsi_test_memcpy_attempts_before_fail = -1;
+	}
+	else
+	{
+		FWSI_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FWSI_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_FWSI_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) */
 
 	result = libfwsi_users_property_view_values_get_known_folder_identifier(
 	          NULL,

@@ -38,6 +38,9 @@
 uint8_t fwsi_test_extension_block_0xbeef000a_values_data1[ 14 ] = {
 	0x0e, 0x00, 0x00, 0x00, 0x0a, 0x00, 0xef, 0xbe, 0x00, 0x00, 0x00, 0x00, 0x18, 0x00 };
 
+uint8_t fwsi_test_extension_block_0xbeef000a_values_unsupported_signature_data[ 14 ] = {
+	0x0e, 0x00, 0x00, 0x00, 0xff, 0x00, 0xef, 0xbe, 0x00, 0x00, 0x00, 0x00, 0x18, 0x00 };
+
 #if defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT )
 
 /* Tests the libfwsi_extension_block_0xbeef000a_values_initialize function
@@ -314,6 +317,23 @@ int fwsi_test_extension_block_0xbeef000a_values_read_data(
 	 "result",
 	 result,
 	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test unsupported signature
+	 */
+	result = libfwsi_extension_block_0xbeef000a_values_read_data(
+	          extension_block_0xbeef000a_values,
+	          fwsi_test_extension_block_0xbeef000a_values_unsupported_signature_data,
+	          14,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
 
 	FWSI_TEST_ASSERT_IS_NULL(
 	 "error",

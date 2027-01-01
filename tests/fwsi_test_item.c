@@ -35,6 +35,7 @@
 #include "fwsi_test_unused.h"
 
 #if defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT )
+#include "../libfwsi/libfwsi_extension_block.h"
 #include "../libfwsi/libfwsi_item.h"
 #endif
 
@@ -48,6 +49,125 @@ unsigned char fwsi_test_item_data1[ 120 ] = {
 	0x64, 0x00, 0x6c, 0x00, 0x6c, 0x00, 0x2c, 0x00, 0x2d, 0x00, 0x32, 0x00, 0x31, 0x00, 0x38, 0x00,
 	0x31, 0x00, 0x33, 0x00, 0x00, 0x00, 0x14, 0x00 };
 
+/* An Acronis True Image (TIB) item that is too small for its values to be parsed
+ */
+uint8_t fwsi_test_item_memory_acronis_data[ 16 ] = {
+	0x10, 0x00, 0x52, 0x67, 0xb1, 0xac, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+uint8_t fwsi_test_item_memory_network_data[ 16 ] = {
+	0x10, 0x00, 0x47, 0x00, 0xc0, 0x61, 0x62, 0x00, 0x63, 0x64, 0x00, 0x65, 0x66, 0x00, 0x00, 0x00 };
+
+uint8_t fwsi_test_item_memory_upv_data[ 36 ] = {
+	0x24, 0x00, 0x00, 0x00, 0x1e, 0x00, 0xee, 0xbb, 0xfe, 0x23, 0x04, 0x00, 0x10, 0x00, 0x01, 0x02,
+	0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x01, 0x02,
+	0x03, 0x04, 0x00, 0x00 };
+
+uint8_t fwsi_test_item_memory_compressed_data[ 80 ] = {
+	0x50, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2f, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x2f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x20, 0x00, 0x20, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x3a, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x74, 0x00, 0x65, 0x00, 0x73, 0x00, 0x74, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+uint8_t fwsi_test_item_memory_cpl_data[ 32 ] = {
+	0x20, 0x00, 0x71, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x02,
+	0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x00, 0x00 };
+
+uint8_t fwsi_test_item_memory_root_data[ 20 ] = {
+	0x14, 0x00, 0x1f, 0x50, 0xe0, 0x4f, 0xd0, 0x20, 0xea, 0x3a, 0x69, 0x10, 0xa2, 0xd8, 0x08, 0x00,
+	0x2b, 0x30, 0x30, 0x9d };
+
+uint8_t fwsi_test_item_memory_volume_data[ 25 ] = {
+	0x19, 0x00, 0x2f, 0x43, 0x3a, 0x5c, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+uint8_t fwsi_test_item_memory_guid_volume_data[ 22 ] = {
+	0x16, 0x00, 0x2e, 0x80, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c,
+	0x0d, 0x0e, 0x0f, 0x10, 0x00, 0x00 };
+
+uint8_t fwsi_test_item_memory_delegate_data[ 58 ] = {
+	0x3a, 0x00, 0x74, 0x00, 0x14, 0x00, 0x14, 0x00, 0x1f, 0x50, 0xe0, 0x4f, 0xd0, 0x20, 0xea, 0x3a,
+	0x69, 0x10, 0xa2, 0xd8, 0x08, 0x00, 0x2b, 0x30, 0x30, 0x9d, 0x74, 0x1a, 0x59, 0x5e, 0x96, 0xdf,
+	0xd3, 0x48, 0x8d, 0x67, 0x17, 0x33, 0xbc, 0xee, 0x28, 0xba, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06,
+	0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10 };
+
+uint8_t fwsi_test_item_memory_category_data[ 12 ] = {
+	0x0c, 0x00, 0x00, 0x00, 0x84, 0x21, 0xde, 0x39, 0x05, 0x00, 0x00, 0x00 };
+
+uint8_t fwsi_test_item_memory_cpl_file_data[ 28 ] = {
+	0x1c, 0x00, 0x00, 0x00, 0x38, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+uint8_t fwsi_test_item_memory_cdburn_data[ 18 ] = {
+	0x12, 0x00, 0x00, 0x00, 0x41, 0x75, 0x67, 0x4d, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00 };
+
+uint8_t fwsi_test_item_memory_game_data[ 32 ] = {
+	0x20, 0x00, 0x00, 0x00, 0x47, 0x46, 0x53, 0x49, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+uint8_t fwsi_test_item_memory_web_site_data[ 64 ] = {
+	0x40, 0x00, 0x00, 0x00, 0x00, 0xb0, 0x01, 0xc0, 0x3c, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x61, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00,
+	0x62, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+/* MTP items without item data
+ */
+uint8_t fwsi_test_item_memory_mtp_file_data[ 10 ] = {
+	0x0a, 0x00, 0x00, 0x00, 0x00, 0x00, 0x06, 0x20, 0x19, 0x07 };
+
+uint8_t fwsi_test_item_memory_mtp_volume_data[ 10 ] = {
+	0x0a, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05, 0x20, 0x31, 0x10 };
+
+uint8_t fwsi_test_item_memory_uri_data[ 14 ] = {
+	0x0e, 0x00, 0x61, 0x00, 0x00, 0x00, 0x68, 0x74, 0x74, 0x70, 0x00, 0x00, 0x00, 0x00 };
+
+uint8_t fwsi_test_item_memory_uri_sub_data[ 38 ] = {
+	0x26, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+uint8_t fwsi_test_item_memory_file_entry_data[ 72 ] = {
+	0x48, 0x00, 0x32, 0x00, 0x00, 0x46, 0x03, 0x00, 0x04, 0x31, 0x00, 0x68, 0x20, 0x00, 0x77, 0x6f,
+	0x72, 0x64, 0x70, 0x61, 0x64, 0x2e, 0x65, 0x78, 0x65, 0x00, 0x2e, 0x00, 0x03, 0x00, 0x04, 0x00,
+	0xef, 0xbe, 0x0a, 0x31, 0xc9, 0x7e, 0x09, 0x31, 0x00, 0xb8, 0x14, 0x00, 0x00, 0x00, 0x77, 0x00,
+	0x6f, 0x00, 0x72, 0x00, 0x64, 0x00, 0x70, 0x00, 0x61, 0x00, 0x64, 0x00, 0x2e, 0x00, 0x65, 0x00,
+	0x78, 0x00, 0x65, 0x00, 0x00, 0x00, 0x1a, 0x00 };
+
+uint8_t fwsi_test_item_memory_shell_folder_volume_data[ 41 ] = {
+	0x29, 0x00, 0x2f, 0x43, 0x3a, 0x5c, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xe0, 0x4f, 0xd0, 0x20, 0xea, 0x3a, 0x69,
+	0x10, 0xa2, 0xd8, 0x08, 0x00, 0x2b, 0x30, 0x30, 0x9d };
+
+/* 17 extension blocks, more than the 16 entries that are pre-allocated in the extension blocks array
+ */
+uint8_t fwsi_test_item_memory_extension_blocks_data[ 176 ] = {
+	0xb0, 0x00, 0x00, 0x00, 0x0a, 0x00, 0x00, 0x00, 0x99, 0x99, 0xef, 0xbe, 0x00, 0x00, 0x0a, 0x00,
+	0x00, 0x00, 0x99, 0x99, 0xef, 0xbe, 0x00, 0x00, 0x0a, 0x00, 0x00, 0x00, 0x99, 0x99, 0xef, 0xbe,
+	0x00, 0x00, 0x0a, 0x00, 0x00, 0x00, 0x99, 0x99, 0xef, 0xbe, 0x00, 0x00, 0x0a, 0x00, 0x00, 0x00,
+	0x99, 0x99, 0xef, 0xbe, 0x00, 0x00, 0x0a, 0x00, 0x00, 0x00, 0x99, 0x99, 0xef, 0xbe, 0x00, 0x00,
+	0x0a, 0x00, 0x00, 0x00, 0x99, 0x99, 0xef, 0xbe, 0x00, 0x00, 0x0a, 0x00, 0x00, 0x00, 0x99, 0x99,
+	0xef, 0xbe, 0x00, 0x00, 0x0a, 0x00, 0x00, 0x00, 0x99, 0x99, 0xef, 0xbe, 0x00, 0x00, 0x0a, 0x00,
+	0x00, 0x00, 0x99, 0x99, 0xef, 0xbe, 0x00, 0x00, 0x0a, 0x00, 0x00, 0x00, 0x99, 0x99, 0xef, 0xbe,
+	0x00, 0x00, 0x0a, 0x00, 0x00, 0x00, 0x99, 0x99, 0xef, 0xbe, 0x00, 0x00, 0x0a, 0x00, 0x00, 0x00,
+	0x99, 0x99, 0xef, 0xbe, 0x00, 0x00, 0x0a, 0x00, 0x00, 0x00, 0x99, 0x99, 0xef, 0xbe, 0x00, 0x00,
+	0x0a, 0x00, 0x00, 0x00, 0x99, 0x99, 0xef, 0xbe, 0x00, 0x00, 0x0a, 0x00, 0x00, 0x00, 0x99, 0x99,
+	0xef, 0xbe, 0x00, 0x00, 0x0a, 0x00, 0x00, 0x00, 0x99, 0x99, 0xef, 0xbe, 0x00, 0x00, 0x04, 0x00 };
+
+uint8_t fwsi_test_item_damaged_web_site_data[ 32 ] = {
+	0x20, 0x00, 0x00, 0x00, 0x00, 0xb0, 0x01, 0xc0, 0x1c, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x20, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+uint8_t fwsi_test_item_damaged_uri_data[ 14 ] = {
+	0x0e, 0x00, 0x61, 0x00, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+uint8_t fwsi_test_item_damaged_mtp_file_entry_data[ 10 ] = {
+	0x0a, 0x00, 0x00, 0x00, 0x20, 0x00, 0x06, 0x20, 0x19, 0x07 };
+
+uint8_t fwsi_test_item_damaged_mtp_volume_data[ 10 ] = {
+	0x0a, 0x00, 0x00, 0x00, 0x20, 0x00, 0x05, 0x20, 0x31, 0x10 };
+
 /* Tests the libfwsi_item_initialize function
  * Returns 1 if successful or 0 if not
  */
@@ -59,7 +179,7 @@ int fwsi_test_item_initialize(
 	int result                      = 0;
 
 #if defined( HAVE_FWSI_TEST_MEMORY )
-	int number_of_malloc_fail_tests = 1;
+	int number_of_malloc_fail_tests = 3;
 	int number_of_memset_fail_tests = 1;
 	int test_number                 = 0;
 #endif
@@ -280,6 +400,197 @@ on_error:
 	}
 	return( 0 );
 }
+
+#if defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT )
+
+/* Value free function that fails
+ * Returns -1
+ */
+int fwsi_test_item_free_value_fail(
+     intptr_t **value FWSI_TEST_ATTRIBUTE_UNUSED,
+     libcerror_error_t **error FWSI_TEST_ATTRIBUTE_UNUSED )
+{
+	FWSI_TEST_UNREFERENCED_PARAMETER( value )
+	FWSI_TEST_UNREFERENCED_PARAMETER( error )
+
+	return( -1 );
+}
+
+/* Tests the libfwsi_item_free function with value free functions that fail
+ * Returns 1 if successful or 0 if not
+ */
+int fwsi_test_item_free_value_error(
+     void )
+{
+	libcerror_error_t *error                                     = NULL;
+	libfwsi_extension_block_t *extension_block                   = NULL;
+	libfwsi_internal_extension_block_t *internal_extension_block = NULL;
+	libfwsi_internal_item_t *internal_item                       = NULL;
+	libfwsi_item_t *item                                         = NULL;
+	intptr_t *extension_block_value                              = NULL;
+	intptr_t value                                               = 0;
+	int result                                                   = 0;
+
+	int (*free_value)(
+	       intptr_t **value,
+	       libcerror_error_t **error ) = NULL;
+
+	/* Test a value free function that fails
+	 */
+	result = libfwsi_item_initialize(
+	          &item,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	internal_item = (libfwsi_internal_item_t *) item;
+
+	internal_item->value      = &value;
+	internal_item->free_value = &fwsi_test_item_free_value_fail;
+
+	result = libfwsi_item_free(
+	          &item,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWSI_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "item",
+	 item );
+
+	/* Test an extension block that fails to be freed
+	 */
+	result = libfwsi_item_initialize(
+	          &item,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfwsi_item_copy_from_byte_stream(
+	          item,
+	          fwsi_test_item_data1,
+	          120,
+	          LIBFWSI_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfwsi_item_get_extension_block(
+	          item,
+	          0,
+	          &extension_block,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	internal_extension_block = (libfwsi_internal_extension_block_t *) extension_block;
+
+	FWSI_TEST_ASSERT_IS_NOT_NULL(
+	 "internal_extension_block->value",
+	 internal_extension_block->value );
+
+	/* Keep the extension block value to be able to free it afterwards
+	 */
+	extension_block_value = internal_extension_block->value;
+	free_value            = internal_extension_block->free_value;
+
+	internal_extension_block->free_value = &fwsi_test_item_free_value_fail;
+
+	result = libfwsi_item_free(
+	          &item,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWSI_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "item",
+	 item );
+
+	result = free_value(
+	          &extension_block_value,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( item != NULL )
+	{
+		libfwsi_item_free(
+		 &item,
+		 NULL );
+	}
+	if( extension_block_value != NULL )
+	{
+		free_value(
+		 &extension_block_value,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#endif /* defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT ) */
 
 /* Tests the libfwsi_item_copy_from_byte_stream function
  * Returns 1 if successful or 0 if not
@@ -851,6 +1162,515 @@ int fwsi_test_item_copy_from_byte_stream(
 		}
 #endif /* defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT ) */
 	}
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( item != NULL )
+	{
+		libfwsi_item_free(
+		 &item,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#if defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT ) && defined( HAVE_FWSI_TEST_MEMORY )
+
+/* Tests the libfwsi_item_copy_from_byte_stream function with memory functions failing
+ * Returns 1 if successful or 0 if not
+ */
+int fwsi_test_item_copy_from_byte_stream_memory_fail(
+     const uint8_t *data,
+     size_t data_size,
+     libfwsi_item_t *parent_item,
+     int expected_type )
+{
+	libcerror_error_t *error       = NULL;
+	libfwsi_item_t *item           = NULL;
+	int *attempts_before_fail[ 4 ] = {
+		&fwsi_test_malloc_attempts_before_fail,
+		&fwsi_test_realloc_attempts_before_fail,
+		&fwsi_test_memset_attempts_before_fail,
+		&fwsi_test_memcpy_attempts_before_fail };
+	int function_index             = 0;
+	int has_failed                 = 0;
+	int result                     = 0;
+	int test_number                = 0;
+	int type                       = 0;
+
+#if defined( OPTIMIZATION_DISABLED )
+	int number_of_functions        = 4;
+#else
+	/* The compiler can optimize out the check of the result of memset and memcpy
+	 */
+	int number_of_functions        = 2;
+#endif
+
+	for( function_index = 0;
+	     function_index < number_of_functions;
+	     function_index++ )
+	{
+		/* Fail every call in turn until the function no longer reaches the failing call
+		 */
+		has_failed = 1;
+
+		for( test_number = 0;
+		     has_failed != 0;
+		     test_number++ )
+		{
+			FWSI_TEST_ASSERT_LESS_THAN_INT(
+			 "test_number",
+			 test_number,
+			 256 );
+
+			result = libfwsi_item_initialize(
+			          &item,
+			          &error );
+
+			FWSI_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			result = libfwsi_item_set_parent_item(
+			          item,
+			          parent_item,
+			          &error );
+
+			FWSI_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			*( attempts_before_fail[ function_index ] ) = test_number;
+
+			result = libfwsi_item_copy_from_byte_stream(
+			          item,
+			          data,
+			          data_size,
+			          LIBFWSI_CODEPAGE_WINDOWS_1252,
+			          &error );
+
+			has_failed = ( *( attempts_before_fail[ function_index ] ) == -1 );
+
+			*( attempts_before_fail[ function_index ] ) = -1;
+
+			if( has_failed != 0 )
+			{
+				FWSI_TEST_ASSERT_EQUAL_INT(
+				 "result",
+				 result,
+				 -1 );
+
+				FWSI_TEST_ASSERT_IS_NOT_NULL(
+				 "error",
+				 error );
+
+				libcerror_error_free(
+				 &error );
+			}
+			else
+			{
+				FWSI_TEST_ASSERT_EQUAL_INT(
+				 "result",
+				 result,
+				 1 );
+
+				FWSI_TEST_ASSERT_IS_NULL(
+				 "error",
+				 error );
+
+				result = libfwsi_item_get_type(
+				          item,
+				          &type,
+				          &error );
+
+				FWSI_TEST_ASSERT_EQUAL_INT(
+				 "result",
+				 result,
+				 1 );
+
+				FWSI_TEST_ASSERT_EQUAL_INT(
+				 "type",
+				 type,
+				 expected_type );
+			}
+			result = libfwsi_item_free(
+			          &item,
+			          &error );
+
+			FWSI_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+		}
+	}
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( item != NULL )
+	{
+		libfwsi_item_free(
+		 &item,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfwsi_item_copy_from_byte_stream function on the different item types
+ * with memory functions failing
+ * Returns 1 if successful or 0 if not
+ */
+int fwsi_test_item_copy_from_byte_stream_memory(
+     void )
+{
+	const uint8_t *data[ 20 ]       = {
+		fwsi_test_item_memory_acronis_data,
+		fwsi_test_item_memory_network_data,
+		fwsi_test_item_memory_upv_data,
+		fwsi_test_item_memory_compressed_data,
+		fwsi_test_item_memory_cpl_data,
+		fwsi_test_item_memory_root_data,
+		fwsi_test_item_memory_volume_data,
+		fwsi_test_item_memory_guid_volume_data,
+		fwsi_test_item_memory_delegate_data,
+		fwsi_test_item_memory_category_data,
+		fwsi_test_item_memory_cpl_file_data,
+		fwsi_test_item_memory_cdburn_data,
+		fwsi_test_item_memory_game_data,
+		fwsi_test_item_memory_web_site_data,
+		fwsi_test_item_memory_mtp_file_data,
+		fwsi_test_item_memory_mtp_volume_data,
+		fwsi_test_item_memory_uri_data,
+		fwsi_test_item_memory_file_entry_data,
+		fwsi_test_item_memory_shell_folder_volume_data,
+		fwsi_test_item_memory_extension_blocks_data };
+	size_t data_size[ 20 ]          = {
+		16,
+		16,
+		36,
+		80,
+		32,
+		20,
+		25,
+		22,
+		58,
+		12,
+		28,
+		18,
+		32,
+		64,
+		10,
+		10,
+		14,
+		72,
+		41,
+		176 };
+	int expected_type[ 20 ]         = {
+		LIBFWSI_ITEM_TYPE_UNKNOWN,
+		LIBFWSI_ITEM_TYPE_NETWORK_LOCATION,
+		LIBFWSI_ITEM_TYPE_USERS_PROPERTY_VIEW,
+		LIBFWSI_ITEM_TYPE_COMPRESSED_FOLDER,
+		LIBFWSI_ITEM_TYPE_CONTROL_PANEL_ITEM,
+		LIBFWSI_ITEM_TYPE_ROOT_FOLDER,
+		LIBFWSI_ITEM_TYPE_VOLUME,
+		LIBFWSI_ITEM_TYPE_VOLUME,
+		LIBFWSI_ITEM_TYPE_ROOT_FOLDER,
+		LIBFWSI_ITEM_TYPE_CONTROL_PANEL_CATEGORY,
+		LIBFWSI_ITEM_TYPE_CONTROL_PANEL_CPL_FILE,
+		LIBFWSI_ITEM_TYPE_CDBURN,
+		LIBFWSI_ITEM_TYPE_GAME_FOLDER,
+		LIBFWSI_ITEM_TYPE_WEB_SITE,
+		LIBFWSI_ITEM_TYPE_MTP_FILE_ENTRY,
+		LIBFWSI_ITEM_TYPE_MTP_VOLUME,
+		LIBFWSI_ITEM_TYPE_URI,
+		LIBFWSI_ITEM_TYPE_FILE_ENTRY,
+		LIBFWSI_ITEM_TYPE_VOLUME,
+		LIBFWSI_ITEM_TYPE_UNKNOWN };
+	libcerror_error_t *error        = NULL;
+	libfwsi_item_t *parent_item     = NULL;
+	int data_index                  = 0;
+	int result                      = 0;
+
+	for( data_index = 0;
+	     data_index < 20;
+	     data_index++ )
+	{
+		result = fwsi_test_item_copy_from_byte_stream_memory_fail(
+		          data[ data_index ],
+		          data_size[ data_index ],
+		          NULL,
+		          expected_type[ data_index ] );
+
+		FWSI_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	/* Test the child of an URI item, which contains URI sub values
+	 */
+	result = libfwsi_item_initialize(
+	          &parent_item,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwsi_item_copy_from_byte_stream(
+	          parent_item,
+	          fwsi_test_item_memory_uri_data,
+	          14,
+	          LIBFWSI_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fwsi_test_item_copy_from_byte_stream_memory_fail(
+	          fwsi_test_item_memory_uri_sub_data,
+	          38,
+	          parent_item,
+	          LIBFWSI_ITEM_TYPE_URI_SUB_VALUES );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwsi_item_free(
+	          &parent_item,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( parent_item != NULL )
+	{
+		libfwsi_item_free(
+		 &parent_item,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#endif /* defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT ) && defined( HAVE_FWSI_TEST_MEMORY ) */
+
+/* Tests the libfwsi_item_copy_from_byte_stream function with damaged item data
+ * Returns 1 if successful or 0 if not
+ */
+int fwsi_test_item_copy_from_byte_stream_damaged(
+     void )
+{
+	const uint8_t *data[ 4 ] = {
+		fwsi_test_item_damaged_web_site_data,
+		fwsi_test_item_damaged_uri_data,
+		fwsi_test_item_damaged_mtp_file_entry_data,
+		fwsi_test_item_damaged_mtp_volume_data };
+	size_t data_size[ 4 ]    = {
+		32, 14, 10, 10 };
+	libcerror_error_t *error = NULL;
+	libfwsi_item_t *item     = NULL;
+	int data_index           = 0;
+	int result               = 0;
+
+	for( data_index = 0;
+	     data_index < 4;
+	     data_index++ )
+	{
+		result = libfwsi_item_initialize(
+		          &item,
+		          &error );
+
+		FWSI_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		FWSI_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		result = libfwsi_item_copy_from_byte_stream(
+		          item,
+		          data[ data_index ],
+		          data_size[ data_index ],
+		          LIBFWSI_CODEPAGE_WINDOWS_1252,
+		          &error );
+
+		FWSI_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FWSI_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+
+		result = libfwsi_item_free(
+		          &item,
+		          &error );
+
+		FWSI_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		FWSI_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( item != NULL )
+	{
+		libfwsi_item_free(
+		 &item,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfwsi_item_get_delegate_folder_identifier function on a delegate folder item
+ * Returns 1 if successful or 0 if not
+ */
+int fwsi_test_item_get_delegate_folder_identifier_delegate_folder(
+     void )
+{
+	uint8_t guid_data[ 16 ];
+
+	libcerror_error_t *error = NULL;
+	libfwsi_item_t *item     = NULL;
+	int result               = 0;
+
+	result = libfwsi_item_initialize(
+	          &item,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfwsi_item_copy_from_byte_stream(
+	          item,
+	          fwsi_test_item_memory_delegate_data,
+	          58,
+	          LIBFWSI_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfwsi_item_get_delegate_folder_identifier(
+	          item,
+	          guid_data,
+	          16,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = memory_compare(
+	          guid_data,
+	          &( fwsi_test_item_memory_delegate_data[ 42 ] ),
+	          16 );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+#if defined( HAVE_FWSI_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
+	fwsi_test_memcpy_attempts_before_fail = 0;
+
+	result = libfwsi_item_get_delegate_folder_identifier(
+	          item,
+	          guid_data,
+	          16,
+	          &error );
+
+	if( fwsi_test_memcpy_attempts_before_fail != -1 )
+	{
+		fwsi_test_memcpy_attempts_before_fail = -1;
+	}
+	else
+	{
+		FWSI_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FWSI_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_FWSI_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) */
+
+	result = libfwsi_item_free(
+	          &item,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	return( 1 );
 
 on_error:
@@ -1496,9 +2316,33 @@ int main(
 	 "libfwsi_item_free",
 	 fwsi_test_item_free );
 
+#if defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT )
+
+	FWSI_TEST_RUN(
+	 "libfwsi_item_free with value free function failing",
+	 fwsi_test_item_free_value_error );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT ) */
+
 	FWSI_TEST_RUN(
 	 "libfwsi_item_copy_from_byte_stream",
 	 fwsi_test_item_copy_from_byte_stream );
+
+	FWSI_TEST_RUN(
+	 "libfwsi_item_copy_from_byte_stream with damaged data",
+	 fwsi_test_item_copy_from_byte_stream_damaged );
+
+#if defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT ) && defined( HAVE_FWSI_TEST_MEMORY )
+
+	FWSI_TEST_RUN(
+	 "libfwsi_item_copy_from_byte_stream with memory failing",
+	 fwsi_test_item_copy_from_byte_stream_memory );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT ) && defined( HAVE_FWSI_TEST_MEMORY ) */
+
+	FWSI_TEST_RUN(
+	 "libfwsi_item_get_delegate_folder_identifier with delegate folder",
+	 fwsi_test_item_get_delegate_folder_identifier_delegate_folder );
 
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
 

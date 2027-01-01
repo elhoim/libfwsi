@@ -33,6 +33,10 @@
 #include "fwsi_test_memory.h"
 #include "fwsi_test_unused.h"
 
+#if defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT )
+#include "../libfwsi/libfwsi_item.h"
+#endif
+
 unsigned char fwsi_test_item_list_data1[ 345 ] = {
 	0x57, 0x01, 0x14, 0x00, 0x1f, 0x50, 0xe0, 0x4f, 0xd0, 0x20, 0xea, 0x3a, 0x69, 0x10, 0xa2, 0xd8,
 	0x08, 0x00, 0x2b, 0x30, 0x30, 0x9d, 0x19, 0x00, 0x2f, 0x43, 0x3a, 0x5c, 0x00, 0x00, 0x00, 0x00,
@@ -57,6 +61,21 @@ unsigned char fwsi_test_item_list_data1[ 345 ] = {
 	0x00, 0x50, 0x00, 0x59, 0x00, 0x49, 0x00, 0x4e, 0x00, 0x47, 0x00, 0x2e, 0x00, 0x74, 0x00, 0x78,
 	0x00, 0x74, 0x00, 0x00, 0x00, 0x1a, 0x00, 0x00, 0x00 };
 
+/* 17 shell items, more than the 16 entries that are pre-allocated in the items array
+ */
+uint8_t fwsi_test_item_list_data2[ 70 ] = {
+	0x04, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00,
+	0x04, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00,
+	0x04, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00,
+	0x04, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00,
+	0x04, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+/* A root folder shell item followed by the terminator
+ */
+uint8_t fwsi_test_item_list_data3[ 22 ] = {
+	0x14, 0x00, 0x1f, 0x50, 0xe0, 0x4f, 0xd0, 0x20, 0xea, 0x3a, 0x69, 0x10, 0xa2, 0xd8, 0x08, 0x00,
+	0x2b, 0x30, 0x30, 0x9d, 0x00, 0x00 };
+
 /* Tests the libfwsi_item_list_initialize function
  * Returns 1 if successful or 0 if not
  */
@@ -68,7 +87,7 @@ int fwsi_test_item_list_initialize(
 	int result                      = 0;
 
 #if defined( HAVE_FWSI_TEST_MEMORY )
-	int number_of_malloc_fail_tests = 1;
+	int number_of_malloc_fail_tests = 3;
 	int number_of_memset_fail_tests = 1;
 	int test_number                 = 0;
 #endif
@@ -289,6 +308,156 @@ on_error:
 	}
 	return( 0 );
 }
+
+#if defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT )
+
+/* Value free function that fails
+ * Returns -1
+ */
+int fwsi_test_item_list_free_value_fail(
+     intptr_t **value FWSI_TEST_ATTRIBUTE_UNUSED,
+     libcerror_error_t **error FWSI_TEST_ATTRIBUTE_UNUSED )
+{
+	FWSI_TEST_UNREFERENCED_PARAMETER( value )
+	FWSI_TEST_UNREFERENCED_PARAMETER( error )
+
+	return( -1 );
+}
+
+/* Tests the libfwsi_item_list_free function with an item that fails to be freed
+ * Returns 1 if successful or 0 if not
+ */
+int fwsi_test_item_list_free_value_error(
+     void )
+{
+	libcerror_error_t *error               = NULL;
+	libfwsi_internal_item_t *internal_item = NULL;
+	libfwsi_item_list_t *item_list         = NULL;
+	libfwsi_item_t *item                   = NULL;
+	intptr_t *item_value                   = NULL;
+	int result                             = 0;
+	int (*free_value)(
+	       intptr_t **value,
+	       libcerror_error_t **error ) = NULL;
+
+	/* Initialize test
+	 */
+	result = libfwsi_item_list_initialize(
+	          &item_list,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfwsi_item_list_copy_from_byte_stream(
+	          item_list,
+	          fwsi_test_item_list_data3,
+	          22,
+	          LIBFWSI_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfwsi_item_list_get_item(
+	          item_list,
+	          0,
+	          &item,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	internal_item = (libfwsi_internal_item_t *) item;
+
+	FWSI_TEST_ASSERT_IS_NOT_NULL(
+	 "internal_item->value",
+	 internal_item->value );
+
+	/* Keep the item value to be able to free it afterwards
+	 */
+	item_value = internal_item->value;
+	free_value = internal_item->free_value;
+
+	internal_item->free_value = &fwsi_test_item_list_free_value_fail;
+
+	/* Test error cases
+	 */
+	result = libfwsi_item_list_free(
+	          &item_list,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWSI_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "item_list",
+	 item_list );
+
+	result = free_value(
+	          &item_value,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( item_list != NULL )
+	{
+		libfwsi_item_list_free(
+		 &item_list,
+		 NULL );
+	}
+	if( item_value != NULL )
+	{
+		free_value(
+		 &item_value,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#endif /* defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT ) */
 
 /* Tests the libfwsi_item_list_copy_from_byte_stream function
  * Returns 1 if successful or 0 if not
@@ -531,6 +700,129 @@ on_error:
 	}
 	return( 0 );
 }
+
+#if defined( HAVE_FWSI_TEST_MEMORY )
+
+/* Tests the libfwsi_item_list_copy_from_byte_stream function with memory functions failing
+ * Returns 1 if successful or 0 if not
+ */
+int fwsi_test_item_list_copy_from_byte_stream_memory(
+     void )
+{
+	libcerror_error_t *error       = NULL;
+	libfwsi_item_list_t *item_list = NULL;
+	int *attempts_before_fail[ 2 ] = {
+		&fwsi_test_malloc_attempts_before_fail,
+		&fwsi_test_realloc_attempts_before_fail };
+	int function_index             = 0;
+	int has_failed                 = 0;
+	int number_of_items            = 0;
+	int result                     = 0;
+	int test_number                = 0;
+
+	for( function_index = 0;
+	     function_index < 2;
+	     function_index++ )
+	{
+		/* Fail every call in turn until the function no longer reaches the failing call
+		 */
+		has_failed = 1;
+
+		for( test_number = 0;
+		     has_failed != 0;
+		     test_number++ )
+		{
+			FWSI_TEST_ASSERT_LESS_THAN_INT(
+			 "test_number",
+			 test_number,
+			 256 );
+
+			result = libfwsi_item_list_initialize(
+			          &item_list,
+			          &error );
+
+			FWSI_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			*( attempts_before_fail[ function_index ] ) = test_number;
+
+			result = libfwsi_item_list_copy_from_byte_stream(
+			          item_list,
+			          fwsi_test_item_list_data2,
+			          70,
+			          LIBFWSI_CODEPAGE_WINDOWS_1252,
+			          &error );
+
+			has_failed = ( *( attempts_before_fail[ function_index ] ) == -1 );
+
+			*( attempts_before_fail[ function_index ] ) = -1;
+
+			if( has_failed != 0 )
+			{
+				FWSI_TEST_ASSERT_EQUAL_INT(
+				 "result",
+				 result,
+				 -1 );
+
+				FWSI_TEST_ASSERT_IS_NOT_NULL(
+				 "error",
+				 error );
+
+				libcerror_error_free(
+				 &error );
+			}
+			else
+			{
+				FWSI_TEST_ASSERT_EQUAL_INT(
+				 "result",
+				 result,
+				 1 );
+
+				result = libfwsi_item_list_get_number_of_items(
+				          item_list,
+				          &number_of_items,
+				          &error );
+
+				FWSI_TEST_ASSERT_EQUAL_INT(
+				 "result",
+				 result,
+				 1 );
+
+				FWSI_TEST_ASSERT_EQUAL_INT(
+				 "number_of_items",
+				 number_of_items,
+				 17 );
+			}
+			result = libfwsi_item_list_free(
+			          &item_list,
+			          &error );
+
+			FWSI_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+		}
+	}
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( item_list != NULL )
+	{
+		libfwsi_item_list_free(
+		 &item_list,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#endif /* defined( HAVE_FWSI_TEST_MEMORY ) */
 
 /* Tests the libfwsi_item_list_get_data_size function
  * Returns 1 if successful or 0 if not
@@ -849,9 +1141,25 @@ int main(
 	 "libfwsi_item_list_free",
 	 fwsi_test_item_list_free );
 
+#if defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT )
+
+	FWSI_TEST_RUN(
+	 "libfwsi_item_list_free with value free function failing",
+	 fwsi_test_item_list_free_value_error );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT ) */
+
 	FWSI_TEST_RUN(
 	 "libfwsi_item_list_copy_from_byte_stream",
 	 fwsi_test_item_list_copy_from_byte_stream );
+
+#if defined( HAVE_FWSI_TEST_MEMORY )
+
+	FWSI_TEST_RUN(
+	 "libfwsi_item_list_copy_from_byte_stream with memory failing",
+	 fwsi_test_item_list_copy_from_byte_stream_memory );
+
+#endif /* defined( HAVE_FWSI_TEST_MEMORY ) */
 
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
 

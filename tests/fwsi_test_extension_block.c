@@ -20,6 +20,7 @@
  */
 
 #include <common.h>
+#include <byte_stream.h>
 #include <file_stream.h>
 #include <memory.h>
 #include <types.h>
@@ -553,6 +554,215 @@ on_error:
 	return( 0 );
 }
 
+#if defined( HAVE_FWSI_TEST_MEMORY )
+
+/* Tests the libfwsi_extension_block_copy_from_byte_stream function with malloc failing
+ * Returns 1 if successful or 0 if not
+ */
+int fwsi_test_extension_block_copy_from_byte_stream_memory(
+     void )
+{
+	uint32_t signatures[ 14 ]                  = {
+		0xbeef0000UL, 0xbeef0001UL, 0xbeef0003UL, 0xbeef0004UL, 0xbeef0005UL,
+		0xbeef0006UL, 0xbeef000aUL, 0xbeef0013UL, 0xbeef0014UL, 0xbeef0019UL,
+		0xbeef0025UL, 0xbeef0026UL, 0xbeef0027UL, 0xbeef0029UL };
+	uint8_t block_data[ 64 ];
+	libcerror_error_t *error                   = NULL;
+	libfwsi_extension_block_t *extension_block = NULL;
+	int has_failed                             = 0;
+	int result                                 = 0;
+	int signature_index                        = 0;
+	int test_number                            = 0;
+
+	for( signature_index = 0;
+	     signature_index < 14;
+	     signature_index++ )
+	{
+		memory_set(
+		 block_data,
+		 0,
+		 sizeof( block_data ) );
+
+		block_data[ 0 ] = 64;
+		block_data[ 2 ] = 7;
+
+		byte_stream_copy_from_uint32_little_endian(
+		 &( block_data[ 4 ] ),
+		 signatures[ signature_index ] );
+
+		/* Fail every allocation in turn until the function no longer reaches the failing one
+		 */
+		has_failed = 1;
+
+		for( test_number = 0;
+		     has_failed != 0;
+		     test_number++ )
+		{
+			FWSI_TEST_ASSERT_LESS_THAN_INT(
+			 "test_number",
+			 test_number,
+			 256 );
+
+			result = libfwsi_extension_block_initialize(
+			          &extension_block,
+			          &error );
+
+			FWSI_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			fwsi_test_malloc_attempts_before_fail = test_number;
+
+			result = libfwsi_extension_block_copy_from_byte_stream(
+			          (libfwsi_internal_extension_block_t *) extension_block,
+			          block_data,
+			          64,
+			          LIBFWSI_CODEPAGE_WINDOWS_1252,
+			          &error );
+
+			has_failed = ( fwsi_test_malloc_attempts_before_fail == -1 );
+
+			fwsi_test_malloc_attempts_before_fail = -1;
+
+			if( has_failed != 0 )
+			{
+				FWSI_TEST_ASSERT_EQUAL_INT(
+				 "result",
+				 result,
+				 -1 );
+
+				FWSI_TEST_ASSERT_IS_NOT_NULL(
+				 "error",
+				 error );
+
+				libcerror_error_free(
+				 &error );
+			}
+			else
+			{
+				FWSI_TEST_ASSERT_EQUAL_INT(
+				 "result",
+				 result,
+				 1 );
+
+				FWSI_TEST_ASSERT_IS_NULL(
+				 "error",
+				 error );
+			}
+			result = libfwsi_internal_extension_block_free(
+			          (libfwsi_internal_extension_block_t **) &extension_block,
+			          &error );
+
+			FWSI_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+		}
+	}
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( extension_block != NULL )
+	{
+		libfwsi_internal_extension_block_free(
+		 (libfwsi_internal_extension_block_t **) &extension_block,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#endif /* defined( HAVE_FWSI_TEST_MEMORY ) */
+
+/* Value free function that fails
+ * Returns -1
+ */
+int fwsi_test_extension_block_free_value_fail(
+     intptr_t **value FWSI_TEST_ATTRIBUTE_UNUSED,
+     libcerror_error_t **error FWSI_TEST_ATTRIBUTE_UNUSED )
+{
+	FWSI_TEST_UNREFERENCED_PARAMETER( value )
+	FWSI_TEST_UNREFERENCED_PARAMETER( error )
+
+	return( -1 );
+}
+
+/* Tests the libfwsi_internal_extension_block_free function with a value free function that fails
+ * Returns 1 if successful or 0 if not
+ */
+int fwsi_test_extension_block_free_value_error(
+     void )
+{
+	libcerror_error_t *error                                     = NULL;
+	libfwsi_extension_block_t *extension_block                   = NULL;
+	libfwsi_internal_extension_block_t *internal_extension_block = NULL;
+	intptr_t value                                               = 0;
+	int result                                                   = 0;
+
+	/* Initialize test
+	 */
+	result = libfwsi_extension_block_initialize(
+	          &extension_block,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	internal_extension_block = (libfwsi_internal_extension_block_t *) extension_block;
+
+	internal_extension_block->value      = &value;
+	internal_extension_block->free_value = &fwsi_test_extension_block_free_value_fail;
+
+	/* Test error cases
+	 */
+	result = libfwsi_internal_extension_block_free(
+	          (libfwsi_internal_extension_block_t **) &extension_block,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWSI_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "extension_block",
+	 extension_block );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( extension_block != NULL )
+	{
+		libfwsi_internal_extension_block_free(
+		 (libfwsi_internal_extension_block_t **) &extension_block,
+		 NULL );
+	}
+	return( 0 );
+}
+
 /* Tests the libfwsi_extension_block_get_signature function
  * Returns 1 if successful or 0 if not
  */
@@ -833,6 +1043,18 @@ int main(
 	FWSI_TEST_RUN(
 	 "libfwsi_extension_block_copy_from_byte_stream",
 	 fwsi_test_extension_block_copy_from_byte_stream );
+
+#if defined( HAVE_FWSI_TEST_MEMORY )
+
+	FWSI_TEST_RUN(
+	 "libfwsi_extension_block_copy_from_byte_stream with malloc failing",
+	 fwsi_test_extension_block_copy_from_byte_stream_memory );
+
+#endif /* defined( HAVE_FWSI_TEST_MEMORY ) */
+
+	FWSI_TEST_RUN(
+	 "libfwsi_internal_extension_block_free with value free function failing",
+	 fwsi_test_extension_block_free_value_error );
 
 	FWSI_TEST_RUN(
 	 "libfwsi_extension_block_get_signature",
