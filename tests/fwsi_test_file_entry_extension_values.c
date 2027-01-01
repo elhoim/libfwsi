@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -41,6 +42,21 @@ uint8_t fwsi_test_file_entry_extension_values_data1[ 70 ] = {
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x70, 0x00, 0x6f, 0x00, 0x77, 0x00, 0x65, 0x00, 0x72, 0x00,
 	0x73, 0x00, 0x68, 0x00, 0x65, 0x00, 0x6c, 0x00, 0x6c, 0x00, 0x2e, 0x00, 0x65, 0x00, 0x78, 0x00,
 	0x65, 0x00, 0x00, 0x00, 0x1c, 0x00 };
+
+/* Version 3 with a long and an ASCII localized name
+ */
+uint8_t fwsi_test_file_entry_extension_values_data2[ 34 ] = {
+	0x22, 0x00, 0x03, 0x00, 0x04, 0x00, 0xef, 0xbe, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x14, 0x00, 0x1a, 0x00, 0x61, 0x00, 0x62, 0x00, 0x00, 0x00, 0x6c, 0x6f, 0x63, 0x00, 0x00, 0x00,
+	0x14, 0x00 };
+
+/* Version 7 with a long and an UTF-16 localized name
+ */
+uint8_t fwsi_test_file_entry_extension_values_data3[ 52 ] = {
+	0x34, 0x00, 0x07, 0x00, 0x04, 0x00, 0xef, 0xbe, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x26, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x2c, 0x00, 0x61, 0x00, 0x00, 0x00, 0x62, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x1c, 0x00 };
 
 #if defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT )
 
@@ -745,6 +761,180 @@ on_error:
 	return( 0 );
 }
 
+#if defined( HAVE_FWSI_TEST_MEMORY )
+
+/* Tests the libfwsi_file_entry_extension_values_read_data function with memory functions failing
+ * Returns 1 if successful or 0 if not
+ */
+int fwsi_test_file_entry_extension_values_read_data_memory(
+     void )
+{
+	const uint8_t *data[ 2 ]                                           = {
+		fwsi_test_file_entry_extension_values_data2,
+		fwsi_test_file_entry_extension_values_data3 };
+	size_t data_size[ 2 ]                                              = {
+		34, 52 };
+	size_t localized_name_offset[ 2 ]                                  = {
+		26, 42 };
+	size_t long_name_offset[ 2 ]                                       = {
+		20, 38 };
+	size_t long_name_size[ 2 ]                                         = {
+		6, 4 };
+	libcerror_error_t *error                                           = NULL;
+	libfwsi_file_entry_extension_values_t *file_entry_extension_values = NULL;
+	int *attempts_before_fail[ 2 ]                                     = {
+		&fwsi_test_malloc_attempts_before_fail,
+		&fwsi_test_memcpy_attempts_before_fail };
+	int data_index                                                     = 0;
+	int function_index                                                 = 0;
+	int has_failed                                                     = 0;
+	int result                                                         = 0;
+	int test_number                                                    = 0;
+
+#if defined( OPTIMIZATION_DISABLED )
+	int number_of_functions                                            = 2;
+#else
+	/* The compiler can optimize out the check of the result of memcpy
+	 */
+	int number_of_functions                                            = 1;
+#endif
+
+	for( data_index = 0;
+	     data_index < 2;
+	     data_index++ )
+	{
+		for( function_index = 0;
+		     function_index < number_of_functions;
+		     function_index++ )
+		{
+			/* Fail every call in turn until the function no longer reaches the failing call
+			 */
+			has_failed = 1;
+
+			for( test_number = 0;
+			     has_failed != 0;
+			     test_number++ )
+			{
+				FWSI_TEST_ASSERT_LESS_THAN_INT(
+				 "test_number",
+				 test_number,
+				 256 );
+
+				result = libfwsi_file_entry_extension_values_initialize(
+				          &file_entry_extension_values,
+				          &error );
+
+				FWSI_TEST_ASSERT_EQUAL_INT(
+				 "result",
+				 result,
+				 1 );
+
+				*( attempts_before_fail[ function_index ] ) = test_number;
+
+				result = libfwsi_file_entry_extension_values_read_data(
+				          file_entry_extension_values,
+				          data[ data_index ],
+				          data_size[ data_index ],
+				          LIBFWSI_CODEPAGE_WINDOWS_1252,
+				          &error );
+
+				has_failed = ( *( attempts_before_fail[ function_index ] ) == -1 );
+
+				*( attempts_before_fail[ function_index ] ) = -1;
+
+				if( has_failed != 0 )
+				{
+					FWSI_TEST_ASSERT_EQUAL_INT(
+					 "result",
+					 result,
+					 -1 );
+
+					FWSI_TEST_ASSERT_IS_NOT_NULL(
+					 "error",
+					 error );
+
+					libcerror_error_free(
+					 &error );
+
+					FWSI_TEST_ASSERT_IS_NULL(
+					 "file_entry_extension_values->long_name",
+					 file_entry_extension_values->long_name );
+
+					FWSI_TEST_ASSERT_IS_NULL(
+					 "file_entry_extension_values->localized_name",
+					 file_entry_extension_values->localized_name );
+				}
+				else
+				{
+					FWSI_TEST_ASSERT_EQUAL_INT(
+					 "result",
+					 result,
+					 1 );
+
+					FWSI_TEST_ASSERT_IS_NULL(
+					 "error",
+					 error );
+
+					FWSI_TEST_ASSERT_EQUAL_INT(
+					 "file_entry_extension_values->long_name_size",
+					 (int) file_entry_extension_values->long_name_size,
+					 (int) long_name_size[ data_index ] );
+
+					result = memory_compare(
+					          file_entry_extension_values->long_name,
+					          &( data[ data_index ][ long_name_offset[ data_index ] ] ),
+					          file_entry_extension_values->long_name_size );
+
+					FWSI_TEST_ASSERT_EQUAL_INT(
+					 "result",
+					 result,
+					 0 );
+
+					FWSI_TEST_ASSERT_EQUAL_INT(
+					 "file_entry_extension_values->localized_name_size",
+					 (int) file_entry_extension_values->localized_name_size,
+					 4 );
+
+					result = memory_compare(
+					          file_entry_extension_values->localized_name,
+					          &( data[ data_index ][ localized_name_offset[ data_index ] ] ),
+					          file_entry_extension_values->localized_name_size );
+
+					FWSI_TEST_ASSERT_EQUAL_INT(
+					 "result",
+					 result,
+					 0 );
+				}
+				result = libfwsi_file_entry_extension_values_free(
+				          &file_entry_extension_values,
+				          &error );
+
+				FWSI_TEST_ASSERT_EQUAL_INT(
+				 "result",
+				 result,
+				 1 );
+			}
+		}
+	}
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( file_entry_extension_values != NULL )
+	{
+		libfwsi_file_entry_extension_values_free(
+		 &file_entry_extension_values,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#endif /* defined( HAVE_FWSI_TEST_MEMORY ) */
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT ) */
 
 /* The main program
@@ -775,6 +965,14 @@ int main(
 	FWSI_TEST_RUN(
 	 "libfwsi_file_entry_extension_values_read_data",
 	 fwsi_test_file_entry_extension_values_read_data );
+
+#if defined( HAVE_FWSI_TEST_MEMORY )
+
+	FWSI_TEST_RUN(
+	 "libfwsi_file_entry_extension_values_read_data with memory failing",
+	 fwsi_test_file_entry_extension_values_read_data_memory );
+
+#endif /* defined( HAVE_FWSI_TEST_MEMORY ) */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT ) */
 

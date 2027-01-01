@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -261,6 +262,112 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the freeing of the location of the web site values
+ * Returns 1 if successful or 0 if not
+ */
+int fwsi_test_web_site_values_location(
+     void )
+{
+	libcerror_error_t *error                   = NULL;
+	libfwsi_web_site_values_t *web_site_values = NULL;
+	int result                                 = 0;
+
+	/* Test that a failed read frees the location
+	 */
+	result = libfwsi_web_site_values_initialize(
+	          &web_site_values,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	web_site_values->location = (uint8_t *) memory_allocate(
+	                                         sizeof( uint8_t ) * 4 );
+
+	FWSI_TEST_ASSERT_IS_NOT_NULL(
+	 "web_site_values->location",
+	 web_site_values->location );
+
+	web_site_values->location_size = 4;
+
+	result = libfwsi_web_site_values_read_data(
+	          web_site_values,
+	          fwsi_test_web_site_values_error_data1,
+	          32,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWSI_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "web_site_values->location",
+	 web_site_values->location );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "web_site_values->location_size",
+	 (int) web_site_values->location_size,
+	 0 );
+
+	/* Test that free releases the location
+	 */
+	web_site_values->location = (uint8_t *) memory_allocate(
+	                                         sizeof( uint8_t ) * 4 );
+
+	FWSI_TEST_ASSERT_IS_NOT_NULL(
+	 "web_site_values->location",
+	 web_site_values->location );
+
+	web_site_values->location_size = 4;
+
+	result = libfwsi_web_site_values_free(
+	          &web_site_values,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "web_site_values",
+	 web_site_values );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( web_site_values != NULL )
+	{
+		libfwsi_web_site_values_free(
+		 &web_site_values,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT ) */
 
 /* The main program
@@ -291,6 +398,10 @@ int main(
 	FWSI_TEST_RUN(
 	 "libfwsi_web_site_values_read_data",
 	 fwsi_test_web_site_values_read_data );
+
+	FWSI_TEST_RUN(
+	 "libfwsi_web_site_values_location",
+	 fwsi_test_web_site_values_location );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT ) */
 

@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -38,6 +39,15 @@
 uint8_t fwsi_test_volume_values_data1[ 25 ] = {
 	0x19, 0x00, 0x2f, 0x43, 0x3a, 0x5c, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+uint8_t fwsi_test_volume_values_identifier_data[ 20 ] = {
+	0x14, 0x00, 0x2e, 0x80, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c,
+	0x0d, 0x0e, 0x0f, 0x10 };
+
+uint8_t fwsi_test_volume_values_shell_folder_data[ 41 ] = {
+	0x29, 0x00, 0x2f, 0x43, 0x3a, 0x5c, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xe0, 0x4f, 0xd0, 0x20, 0xea, 0x3a, 0x69,
+	0x10, 0xa2, 0xd8, 0x08, 0x00, 0x2b, 0x30, 0x30, 0x9d };
 
 #if defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT )
 
@@ -810,6 +820,241 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the identifier getter functions of the volume values
+ * Returns 1 if successful or 0 if not
+ */
+int fwsi_test_volume_values_get_identifiers(
+     void )
+{
+	uint8_t guid_data[ 16 ];
+
+	libcerror_error_t *error               = NULL;
+	libfwsi_volume_values_t *volume_values = NULL;
+	int result                             = 0;
+
+	/* Initialize test
+	 */
+	result = libfwsi_volume_values_initialize(
+	          &volume_values,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfwsi_volume_values_read_data(
+	          volume_values,
+	          fwsi_test_volume_values_identifier_data,
+	          20,
+	          LIBFWSI_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfwsi_volume_values_get_identifier(
+	          volume_values,
+	          guid_data,
+	          16,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = memory_compare(
+	          guid_data,
+	          &( fwsi_test_volume_values_identifier_data[ 4 ] ),
+	          16 );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+#if defined( HAVE_FWSI_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
+	fwsi_test_memcpy_attempts_before_fail = 0;
+
+	result = libfwsi_volume_values_get_identifier(
+	          volume_values,
+	          guid_data,
+	          16,
+	          &error );
+
+	if( fwsi_test_memcpy_attempts_before_fail != -1 )
+	{
+		fwsi_test_memcpy_attempts_before_fail = -1;
+	}
+	else
+	{
+		FWSI_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FWSI_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_FWSI_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) */
+
+	result = libfwsi_volume_values_get_identifier(
+	          volume_values,
+	          guid_data,
+	          15,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWSI_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwsi_volume_values_read_data(
+	          volume_values,
+	          fwsi_test_volume_values_shell_folder_data,
+	          41,
+	          LIBFWSI_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfwsi_volume_values_get_shell_folder_identifier(
+	          volume_values,
+	          guid_data,
+	          16,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = memory_compare(
+	          guid_data,
+	          &( fwsi_test_volume_values_shell_folder_data[ 25 ] ),
+	          16 );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+#if defined( HAVE_FWSI_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
+	fwsi_test_memcpy_attempts_before_fail = 0;
+
+	result = libfwsi_volume_values_get_shell_folder_identifier(
+	          volume_values,
+	          guid_data,
+	          16,
+	          &error );
+
+	if( fwsi_test_memcpy_attempts_before_fail != -1 )
+	{
+		fwsi_test_memcpy_attempts_before_fail = -1;
+	}
+	else
+	{
+		FWSI_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FWSI_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_FWSI_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) */
+
+	result = libfwsi_volume_values_get_shell_folder_identifier(
+	          volume_values,
+	          guid_data,
+	          15,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWSI_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfwsi_volume_values_free(
+	          &volume_values,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( volume_values != NULL )
+	{
+		libfwsi_volume_values_free(
+		 &volume_values,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT ) */
 
 /* The main program
@@ -840,6 +1085,10 @@ int main(
 	FWSI_TEST_RUN(
 	 "libfwsi_volume_values_read_data",
 	 fwsi_test_volume_values_read_data );
+
+	FWSI_TEST_RUN(
+	 "libfwsi_volume_values_get_identifiers",
+	 fwsi_test_volume_values_get_identifiers );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT ) */
 

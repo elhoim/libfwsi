@@ -50,6 +50,14 @@ uint8_t fwsi_test_cdburn_values_data1[ 194 ] = {
 	0x67, 0x00, 0x6c, 0x00, 0x69, 0x00, 0x73, 0x00, 0x68, 0x00, 0x00, 0x00, 0x16, 0x00, 0x00, 0x00,
 	0x00, 0x00 };
 
+uint8_t fwsi_test_cdburn_values_unsupported_signature_data[ 18 ] = {
+	0x12, 0x00, 0x01, 0x00, 0x41, 0x75, 0x67, 0x58, 0x04, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00,
+	0x00, 0x00 };
+
+uint8_t fwsi_test_cdburn_values_data2[ 18 ] = {
+	0x12, 0x00, 0x01, 0x00, 0x41, 0x75, 0x67, 0x4d, 0x02, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00,
+	0x00, 0x00 };
+
 #if defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT )
 
 /* Tests the libfwsi_cdburn_values_initialize function
@@ -320,6 +328,40 @@ int fwsi_test_cdburn_values_read_data(
 	          cdburn_values,
 	          fwsi_test_cdburn_values_data1,
 	          194,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test unsupported signature
+	 */
+	result = libfwsi_cdburn_values_read_data(
+	          cdburn_values,
+	          fwsi_test_cdburn_values_unsupported_signature_data,
+	          18,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test with an unknown2 value of 2
+	 */
+	result = libfwsi_cdburn_values_read_data(
+	          cdburn_values,
+	          fwsi_test_cdburn_values_data2,
+	          18,
 	          &error );
 
 	FWSI_TEST_ASSERT_EQUAL_INT(

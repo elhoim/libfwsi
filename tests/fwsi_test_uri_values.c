@@ -63,6 +63,9 @@ uint8_t fwsi_test_uri_values_data1[ 390 ] = {
 	0x00, 0x00, 0x0c, 0x00, 0x00, 0x00, 0x0a, 0x00, 0x00, 0x00, 0x68, 0x00, 0x74, 0x00, 0x74, 0x00,
 	0x70, 0x00, 0x00, 0x00, 0x64, 0x00 };
 
+uint8_t fwsi_test_uri_values_unicode_data[ 12 ] = {
+	0x0c, 0x00, 0x61, 0x80, 0x00, 0x00, 0x61, 0x00, 0x62, 0x00, 0x00, 0x00 };
+
 #if defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT )
 
 /* Tests the libfwsi_uri_values_initialize function
@@ -451,6 +454,24 @@ int fwsi_test_uri_values_read_data(
 	 "result",
 	 result,
 	 0 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test with an UTF-16 little-endian URI string
+	 */
+	result = libfwsi_uri_values_read_data(
+	          uri_values,
+	          fwsi_test_uri_values_unicode_data,
+	          12,
+	          LIBFWSI_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
 	FWSI_TEST_ASSERT_IS_NULL(
 	 "error",

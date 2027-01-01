@@ -20,7 +20,9 @@
  */
 
 #include <common.h>
+#include <byte_stream.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -406,6 +408,126 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfwsi_compressed_folder_values_read_data function with a name that exceeds the maximum allocation size
+ * Returns 1 if successful or 0 if not
+ */
+int fwsi_test_compressed_folder_values_read_data_large_name(
+     void )
+{
+	libcerror_error_t *error                                     = NULL;
+	libfwsi_compressed_folder_values_t *compressed_folder_values = NULL;
+	uint8_t *data                                                = NULL;
+	size_t data_size                                             = (size_t) MEMORY_MAXIMUM_ALLOCATION_SIZE + 72;
+	int result                                                   = 0;
+
+	/* The data consists of 68 bytes before the name, a name that is 2 bytes
+	 * larger than the maximum allocation size and an empty second string
+	 */
+	data = (uint8_t *) memory_allocate(
+	                    sizeof( uint8_t ) * data_size );
+
+	FWSI_TEST_ASSERT_IS_NOT_NULL(
+	 "data",
+	 data );
+
+	if( memory_set(
+	     data,
+	     0,
+	     data_size ) == NULL )
+	{
+		goto on_error;
+	}
+	data[ 28 ] = (uint8_t) '/';
+	data[ 34 ] = (uint8_t) '/';
+	data[ 40 ] = (uint8_t) ' ';
+	data[ 42 ] = (uint8_t) ' ';
+	data[ 48 ] = (uint8_t) ':';
+
+	/* The number of characters in the name without the end-of-string character
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 &( data[ 60 ] ),
+	 (uint32_t) ( MEMORY_MAXIMUM_ALLOCATION_SIZE / 2 ) );
+
+	/* Initialize test
+	 */
+	result = libfwsi_compressed_folder_values_initialize(
+	          &compressed_folder_values,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfwsi_compressed_folder_values_read_data(
+	          compressed_folder_values,
+	          data,
+	          data_size,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWSI_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "compressed_folder_values->name",
+	 compressed_folder_values->name );
+
+	/* Clean up
+	 */
+	result = libfwsi_compressed_folder_values_free(
+	          &compressed_folder_values,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	memory_free(
+	 data );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( compressed_folder_values != NULL )
+	{
+		libfwsi_compressed_folder_values_free(
+		 &compressed_folder_values,
+		 NULL );
+	}
+	if( data != NULL )
+	{
+		memory_free(
+		 data );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT ) */
 
 /* The main program
@@ -436,6 +558,10 @@ int main(
 	FWSI_TEST_RUN(
 	 "libfwsi_compressed_folder_values_read_data",
 	 fwsi_test_compressed_folder_values_read_data );
+
+	FWSI_TEST_RUN(
+	 "libfwsi_compressed_folder_values_read_data with large name",
+	 fwsi_test_compressed_folder_values_read_data_large_name );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT ) */
 

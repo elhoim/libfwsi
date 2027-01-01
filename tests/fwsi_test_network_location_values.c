@@ -570,6 +570,170 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfwsi_network_location_values_read_data function with strings that exceed the maximum allocation size
+ * Returns 1 if successful or 0 if not
+ */
+int fwsi_test_network_location_values_read_data_large_strings(
+     void )
+{
+	libcerror_error_t *error                                   = NULL;
+	libfwsi_network_location_values_t *network_location_values = NULL;
+	uint8_t *data                                              = NULL;
+	size_t data_size                                           = (size_t) MEMORY_MAXIMUM_ALLOCATION_SIZE + 8;
+	int result                                                 = 0;
+
+	/* The strings are only rejected after they have been scanned, therefore
+	 * the data needs to be larger than the maximum allocation size
+	 */
+	data = (uint8_t *) memory_allocate(
+	                    sizeof( uint8_t ) * data_size );
+
+	FWSI_TEST_ASSERT_IS_NOT_NULL(
+	 "data",
+	 data );
+
+	if( memory_set(
+	     data,
+	     'a',
+	     data_size ) == NULL )
+	{
+		goto on_error;
+	}
+	data[ 2 ] = 0x47;
+	data[ 4 ] = 0x00;
+
+	/* Test with a location string that exceeds the maximum allocation size
+	 */
+	result = libfwsi_network_location_values_initialize(
+	          &network_location_values,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfwsi_network_location_values_read_data(
+	          network_location_values,
+	          data,
+	          (size_t) MEMORY_MAXIMUM_ALLOCATION_SIZE + 6,
+	          LIBFWSI_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWSI_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "network_location_values->location",
+	 network_location_values->location );
+
+	result = libfwsi_network_location_values_free(
+	          &network_location_values,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Flags with a description, and a location string of a single character
+	 */
+	data[ 4 ] = 0x80;
+	data[ 6 ] = 0;
+
+	/* Test with a description string that exceeds the maximum allocation size
+	 */
+	result = libfwsi_network_location_values_initialize(
+	          &network_location_values,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfwsi_network_location_values_read_data(
+	          network_location_values,
+	          data,
+	          data_size,
+	          LIBFWSI_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWSI_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "network_location_values->description",
+	 network_location_values->description );
+
+	result = libfwsi_network_location_values_free(
+	          &network_location_values,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	memory_free(
+	 data );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( network_location_values != NULL )
+	{
+		libfwsi_network_location_values_free(
+		 &network_location_values,
+		 NULL );
+	}
+	if( data != NULL )
+	{
+		memory_free(
+		 data );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT ) */
 
 /* The main program
@@ -600,6 +764,10 @@ int main(
 	FWSI_TEST_RUN(
 	 "libfwsi_network_location_values_read_data",
 	 fwsi_test_network_location_values_read_data );
+
+	FWSI_TEST_RUN(
+	 "libfwsi_network_location_values_read_data with large strings",
+	 fwsi_test_network_location_values_read_data_large_strings );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT ) */
 

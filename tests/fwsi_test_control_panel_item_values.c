@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -436,6 +437,188 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfwsi_control_panel_item_values_get_identifier function
+ * Returns 1 if successful or 0 if not
+ */
+int fwsi_test_control_panel_item_values_get_identifier(
+     void )
+{
+	uint8_t guid_data[ 16 ];
+
+	libcerror_error_t *error                                       = NULL;
+	libfwsi_control_panel_item_values_t *control_panel_item_values = NULL;
+	int result                                                     = 0;
+
+	/* Initialize test
+	 */
+	result = libfwsi_control_panel_item_values_initialize(
+	          &control_panel_item_values,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfwsi_control_panel_item_values_read_data(
+	          control_panel_item_values,
+	          fwsi_test_control_panel_item_values_data1,
+	          32,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfwsi_control_panel_item_values_get_identifier(
+	          control_panel_item_values,
+	          guid_data,
+	          16,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = memory_compare(
+	          guid_data,
+	          &( fwsi_test_control_panel_item_values_data1[ 14 ] ),
+	          16 );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+#if defined( HAVE_FWSI_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
+	fwsi_test_memcpy_attempts_before_fail = 0;
+
+	result = libfwsi_control_panel_item_values_get_identifier(
+	          control_panel_item_values,
+	          guid_data,
+	          16,
+	          &error );
+
+	if( fwsi_test_memcpy_attempts_before_fail != -1 )
+	{
+		fwsi_test_memcpy_attempts_before_fail = -1;
+	}
+	else
+	{
+		FWSI_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FWSI_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_FWSI_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) */
+
+	result = libfwsi_control_panel_item_values_get_identifier(
+	          NULL,
+	          guid_data,
+	          16,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWSI_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwsi_control_panel_item_values_get_identifier(
+	          control_panel_item_values,
+	          NULL,
+	          16,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWSI_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwsi_control_panel_item_values_get_identifier(
+	          control_panel_item_values,
+	          guid_data,
+	          15,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWSI_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfwsi_control_panel_item_values_free(
+	          &control_panel_item_values,
+	          &error );
+
+	FWSI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWSI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( control_panel_item_values != NULL )
+	{
+		libfwsi_control_panel_item_values_free(
+		 &control_panel_item_values,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT ) */
 
 /* The main program
@@ -466,6 +649,10 @@ int main(
 	FWSI_TEST_RUN(
 	 "libfwsi_control_panel_item_values_read_data",
 	 fwsi_test_control_panel_item_values_read_data );
+
+	FWSI_TEST_RUN(
+	 "libfwsi_control_panel_item_values_get_identifier",
+	 fwsi_test_control_panel_item_values_get_identifier );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFWSI_DLL_IMPORT ) */
 
